@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hi-Me</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #888;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <p>앱으로 이동 중...</p>
+  <script>
+    (function () {
+      const isStg = window.location.hostname.startsWith('stg');
+      const scheme = isStg ? 'hime-stg' : 'hime';
+      const uri = new URLSearchParams(window.location.search).get('uri') || '/';
+
+      const SCHEME = scheme + '://?uri=' + encodeURIComponent(uri);
+      const ANDROID_STORE = 'https://play.google.com/store/apps/details?id=com.mediplussolution.hime';
+      const IOS_STORE = 'https://apps.apple.com/us/app/id6752466906';
+
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      function launchApp() {
+        function handleVisibilityChange() {
+          if (document.hidden || document.webkitHidden) {
+            clearTimeout(timeoutId);
+          }
+        }
+        document.addEventListener('visibilitychange', handleVisibilityChange, false);
+        window.location.href = SCHEME;
+        const timeoutId = setTimeout(() => {
+          document.removeEventListener('visibilitychange', handleVisibilityChange, false);
+          if (isAndroid) window.location.href = ANDROID_STORE;
+          else if (isIOS) window.location.href = IOS_STORE;
+        }, 1500);
+      }
+
+      if (isIOS || isAndroid) launchApp();
+    })();
+  </script>
+</body>
+</html>
